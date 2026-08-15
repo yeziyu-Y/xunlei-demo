@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>迅雷云盘 - 小雷鸟追剧宠物 DEMO</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f5f6f7;
+      color: #1f2329;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 最左侧窄图标栏 */
+    .dock {
+      width: 60px;
+      background: #fff;
+      border-right: 1px solid #e8e9eb;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 8px;
+      z-index: 110;
+    }
+    .dock-logo {
+      width: 36px; height: 36px;
+      margin-bottom: 16px;
+    }
+    .dock-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .dock-item {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #8f959e;
+      font-size: 10px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: all .15s;
+    }
+    .dock-item:hover { background: #f5f6f7; color: #1f2329; }
+    .dock-item.active { color: #1e6fff; background: #e8f3ff; }
+    .dock-item svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* 顶部栏 */
+    .topbar {
+      height: 60px;
+      background: #fff;
+      border-bottom: 1px solid #e8e9eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: fixed;
+      top: 0; left: 60px; right: 0;
+      z-index: 100;
+    }
+    .search-box {
+      width: 420px;
+      height: 36px;
+      background: #f5f6f7;
+      border: 1px solid #e8e9eb;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      color: #8f959e;
+      font-size: 13px;
+    }
+    .search-box svg {
+      width: 16px; height: 16px;
+      margin-right: 8px;
+      fill: #8f959e;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .vip-btn {
+      height: 28px;
+      padding: 0 12px;
+      background: linear-gradient(90deg, #ff4d4f 0%, #ff7875 100%);
+      color: #fff;
+      border-radius: 14px;
+      font-size: 12px;
+      display: flex; align-items: center;
+      font-weight: 500;
+    }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #ffd666;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .icon-btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      color: #8f959e;
+      cursor: pointer;
+    }
+    .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* 次级侧边栏 */
+    .sidebar {
+      width: 140px;
+      background: #fff;
+      border-right: 1px solid #e8e9eb;
+      position: fixed;
+      top: 60px; left: 60px; bottom: 0;
+      padding: 12px 0;
+      z-index: 90;
+    }
+    .nav-group { margin-bottom: 8px; }
+    .nav-title {
+      padding: 8px 16px;
+      font-size: 12px;
+      color: #8f959e;
+      font-weight: 500;
+    }
+    .nav-item {
+      height: 36px;
+      margin: 0 8px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #4e5969;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .nav-item:hover { background: #f5f6f7; color: #1f2329; }
+    .nav-item.active { background: #e8f3ff; color: #1e6fff; }
+    .nav-item svg { width: 16px; height: 16px; fill: currentColor; }
+
+    /* 主内容区 */
+    .main {
+      margin-left: 200px;
+      margin-top: 60px;
+      padding: 20px 24px;
+      min-height: calc(100vh - 60px);
+    }
+    .breadcrumb {
+      font-size: 13px;
+      color: #8f959e;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .breadcrumb span { color: #1f2329; font-weight: 500; }
+    .breadcrumb-back {
+      color: #1e6fff;
+      cursor: pointer;
+      display: none;
+    }
+    .breadcrumb-back.show { display: inline; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .dropdown {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1f2329;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .dropdown svg { width: 14px; height: 14px; fill: #8f959e; }
+    .count { font-size: 13px; color: #8f959e; }
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .view-btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px;
+      color: #8f959e;
+      cursor: pointer;
+    }
+    .view-btn:hover { background: #f5f6f7; }
+    .view-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    .add-btn {
+      height: 34px;
+      padding: 0 16px;
+      background: #1e6fff;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 13px;
+      display: flex; align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .add-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+    /* 文件列表 */
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .file-table th {
+      text-align: left;
+      font-size: 13px;
+      color: #8f959e;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e8e9eb;
+    }
+    .file-table th:first-child { width: 40px; }
+    .file-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f0f1f2;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+    .file-row:hover { background: #f7f8fa; }
+    .file-row.folder-row, .file-row.video-row { cursor: pointer; }
+    .file-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .file-icon {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .folder-icon { background: #fff7e6; }
+    .folder-icon svg { width: 24px; height: 24px; fill: #faad14; }
+    .video-icon { background: #e8f3ff; }
+    .video-icon svg { width: 24px; height: 24px; fill: #1e6fff; }
+    .file-name { color: #1f2329; font-weight: 500; }
+    .file-sub { font-size: 12px; color: #8f959e; margin-top: 2px; }
+    .file-size, .file-time { color: #4e5969; font-size: 13px; }
+    .checkbox {
+      width: 16px; height: 16px;
+      border: 1px solid #c9cdd4;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* 底部信息 */
+    .footer-info {
+      position: fixed;
+      bottom: 0;
+      left: 200px;
+      right: 0;
+      height: 44px;
+      background: #fff;
+      border-top: 1px solid #e8e9eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      font-size: 12px;
+      color: #8f959e;
+    }
+    .storage { color: #4e5969; }
+    .storage b { color: #1e6fff; }
+
+    /* 小雷鸟 */
+    .pet {
+      position: fixed;
+      right: 30px;
+      bottom: 70px;
+      width: 80px;
+      height: 80px;
+      z-index: 9999;
+      cursor: grab;
+      filter: drop-shadow(0 6px 16px rgba(30, 111, 255, 0.25));
+      animation: float 3s ease-in-out infinite;
+      transition: transform .2s;
+    }
+    .pet:active { cursor: grabbing; }
+    .pet:hover { transform: scale(1.1); }
+    .pet.dragging { animation: none; }
+    .pet img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* 小雷鸟未打开时的首句气泡 */
+    .pet-bubble {
+      position: absolute;
+      right: 90px;
+      bottom: 20px;
+      width: 220px;
+      padding: 12px 14px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1f2329;
+      z-index: 9998;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+      user-select: none;
+    }
+    .pet-bubble::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      bottom: 16px;
+      width: 0; height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 10px solid #fff;
+    }
+    .pet-bubble.hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(10px);
+    }
+
+    /* 对话窗口 */
+    .chat-window {
+      position: fixed;
+      width: 360px;
+      height: 520px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10000;
+    }
+    .chat-window.show { display: flex; }
+    .chat-header {
+      height: 60px;
+      padding: 0 16px;
+      background: linear-gradient(90deg, #1e6fff 0%, #4facfe 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(30, 111, 255, 0.2);
+    }
+    .chat-header-left {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chat-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 2px;
+    }
+    .chat-avatar img { width: 100%; height: 100%; object-fit: contain; }
+    .chat-title { font-size: 15px; font-weight: 600; }
+    .chat-subtitle { font-size: 11px; opacity: 0.85; }
+    .chat-close {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .chat-close:hover { background: rgba(255,255,255,0.2); }
+    .chat-close svg { width: 18px; height: 18px; fill: #fff; }
+
+    /* 聊天区 */
+    .chat-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: #f7f8fa;
+    }
+    .msg { display: flex; margin-bottom: 18px; align-items: flex-start; }
+    .msg.user { justify-content: flex-end; }
+    .msg-pet-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      margin-right: 10px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .msg-pet-avatar img { width: 100%; height: 100%; object-fit: contain; }
+    .bubble {
+      max-width: 250px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+    .bubble.bird {
+      background: #fff;
+      color: #1f2329;
+      border-top-left-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .bubble.user {
+      background: linear-gradient(135deg, #1e6fff 0%, #4facfe 100%);
+      color: #fff;
+      border-top-right-radius: 6px;
+    }
+    .bubble .highlight {
+      color: #1e6fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bubble .highlight:hover { text-decoration: underline; }
+    .bubble-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .bubble-actions button {
+      padding: 6px 12px;
+      border: 1px solid #d9dce0;
+      border-radius: 14px;
+      background: #fff;
+      color: #4e5969;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .bubble-actions button:hover {
+      border-color: #1e6fff;
+      color: #1e6fff;
+      background: #e8f3ff;
+    }
+    .agent-prefix {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #8a919c;
+      background: rgba(30,111,255,0.08);
+      border: 1px solid rgba(30,111,255,0.18);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 7px;
+      line-height: 1.4;
+    }
+    .agent-prefix.is-done {
+      color: #637088;
+      background: rgba(99,112,136,0.08);
+      border-color: rgba(99,112,136,0.22);
+    }
+    .agent-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .agent-dots i {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #6d86ff;
+      opacity: .35;
+      animation: agentDotPulse 1.1s infinite ease-in-out;
+    }
+    .agent-dots i:nth-child(2) { animation-delay: .16s; }
+    .agent-dots i:nth-child(3) { animation-delay: .32s; }
+    @keyframes agentDotPulse {
+      0%, 80%, 100% { transform: translateY(0); opacity: .25; }
+      40% { transform: translateY(-2px); opacity: .9; }
+    }
+    .watch-panel .agent-prefix {
+      background: rgba(79,172,254,0.16);
+      border-color: rgba(79,172,254,0.32);
+      color: #cfd8e3;
+    }
+    .watch-panel .agent-prefix.is-done {
+      color: #b8c5d6;
+      background: rgba(184,197,214,0.12);
+      border-color: rgba(184,197,214,0.26);
+    }
+    .watch-panel .agent-prefix.is-done .agent-dots { display: none; }
+
+    /* 输入区 */
+    .chat-footer {
+      padding: 10px 14px;
+      background: #fff;
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      height: 36px;
+      border: 1px solid #d9dce0;
+      border-radius: 18px;
+      padding: 0 14px;
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: #1e6fff; }
+    .send-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #1e6fff;
+      color: #fff;
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .send-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+    /* 播放器弹窗 */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10002;
+    }
+    .player-overlay.show { display: flex; }
+    .player-box {
+      width: 1040px;
+      height: 680px;
+      max-width: 95vw;
+      max-height: 90vh;
+      background: #1f2329;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+    }
+    .player-main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .player-stage {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+      background: #000;
+    }
+    .player-resize {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 28px;
+      height: 28px;
+      cursor: nwse-resize;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(30,111,255,0.45) 0%, transparent 60%);
+      border-top-left-radius: 10px;
+    }
+    .player-resize svg { width: 14px; height: 14px; fill: rgba(255,255,255,0.85); }
+    .player-box:fullscreen .player-resize { display: none; }
+    .player-header {
+      height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      background: #2a2f37;
+    }
+    .player-title { font-size: 14px; }
+    .player-close {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .player-close:hover { background: rgba(255,255,255,0.1); }
+    .player-close svg { width: 18px; height: 18px; fill: #fff; }
+    .player-video-wrap {
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+    .player-video-wrap video {
+      width: 100%; height: 100%;
+      object-fit: contain;
+    }
+    /* ===== 看中：播放器内小雷鸟 / 情绪互动卡 / 侧边浮层 ===== */
+    .player-box { position: relative; }
+    .player-box:fullscreen {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      background: #000;
+    }
+
+    .watch-pet {
+      position: absolute;
+      right: 18px;
+      bottom: 90px;
+      width: 56px;
+      height: 56px;
+      z-index: 20;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.45));
+      animation: float 3s ease-in-out infinite;
+      transition: transform .2s;
+    }
+    .watch-pet:hover { transform: scale(1.12); }
+    .watch-pet img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+    /* 情绪互动卡（B站风格选择卡，浅色半透明） */
+    .mood-card {
+      position: absolute;
+      right: 86px;
+      bottom: 96px;
+      width: 250px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 12px;
+      padding: 14px;
+      color: #1f2329;
+      font-size: 13px;
+      line-height: 1.5;
+      z-index: 21;
+      opacity: 0;
+      transform: translateX(10px);
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+    }
+    .mood-card.show { opacity: 1; transform: translateX(0); pointer-events: auto; }
+    .mood-card-title { margin-bottom: 10px; font-weight: 500; }
+    .mood-card-options { display: flex; flex-direction: column; gap: 6px; }
+    .mood-card-options button {
+      padding: 7px 0;
+      border-radius: 16px;
+      border: 1px solid rgba(30,111,255,0.35);
+      background: rgba(255,255,255,0.5);
+      color: #1f2329;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .mood-card-options button:hover { border-color: #1e6fff; background: rgba(232,243,255,0.9); color: #1e6fff; }
+    .mood-card-thanks { color: #1e6fff; }
+    .mood-card-countdown {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #9aa0a6;
+      text-align: right;
+    }
+
+    /* 看中侧边浮层（百度网盘式：展开时压缩视频画面，不遮挡） */
+    .watch-panel {
+      width: 0;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: rgba(23, 26, 31, 0.97);
+      border-left: 1px solid transparent;
+      transition: width .25s ease;
+      color: #e8eaed;
+    }
+    .watch-panel.show {
+      width: 330px;
+      border-left-color: rgba(255,255,255,0.09);
+    }
+    .watch-panel-inner {
+      width: 330px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .watch-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .watch-header-left { display: flex; align-items: center; gap: 10px; }
+    .watch-header .chat-subtitle { font-size: 11px; color: #9aa0a6; opacity: 1; }
+    .watch-close {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #9aa0a6;
+      transition: background .15s, color .15s;
+    }
+    .watch-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .watch-close svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .watch-video-card {
+      margin: 12px 14px 10px;
+      padding: 10px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .watch-thumb {
+      width: 56px; height: 40px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1e6fff, #4facfe);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .watch-video-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .watch-video-sub { font-size: 11px; color: #9aa0a6; margin-top: 2px; }
+
+    .watch-grid {
+      margin: 0 14px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .watch-block {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #fff;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+      line-height: 1.3;
+    }
+    .watch-block:hover { border-color: #4facfe; background: rgba(79,172,254,0.12); }
+    .watch-block span {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: #9aa0a6;
+      margin-top: 2px;
+    }
+
+    .watch-chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+    .watch-chat-footer {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .watch-chat-footer .chat-input {
+      background: rgba(255,255,255,0.08);
+      border-color: transparent;
+      color: #fff;
+    }
+    .watch-chat-footer .chat-input::placeholder { color: #9aa0a6; }
+
+    /* 浮层内消息样式 */
+    .watch-panel .bubble.bird {
+      background: rgba(255,255,255,0.09);
+      color: #e8eaed;
+      box-shadow: none;
+    }
+    .watch-panel .bubble .highlight,
+    .watch-panel .seek-link {
+      color: #7dd3fc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .watch-panel .seek-link:hover { text-decoration: underline; }
+    .watch-panel .bubble-actions button {
+      background: transparent;
+      border-color: rgba(255,255,255,0.25);
+      color: #e8eaed;
+    }
+    .watch-panel .bubble-actions button:hover {
+      border-color: #4facfe;
+      color: #7dd3fc;
+      background: rgba(79,172,254,0.12);
+    }
+
+    /* 人物关系思维导图弹层 */
+    .mindmap-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10004;
+    }
+    .mindmap-overlay.show { display: flex; }
+    .mindmap-box {
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    .mindmap-header {
+      height: 46px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      border-bottom: 1px solid #f0f1f2;
+    }
+    .mindmap-close {
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #8f959e;
+    }
+    .mindmap-close:hover { background: #f5f6f7; }
+    .mindmap-close svg { width: 16px; height: 16px; fill: currentColor; }
+    .mindmap-canvas {
+      position: relative;
+      width: 680px;
+      height: 430px;
+      background: #fafbfc;
+    }
+    .mm-svg { position: absolute; inset: 0; }
+    .mm-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 116px;
+      padding: 8px 12px;
+      background: #fff;
+      border: 2px solid #1e6fff;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .mm-node .mm-name { font-size: 14px; font-weight: 600; }
+    .mm-node .mm-desc { font-size: 11px; color: #8f959e; margin-top: 1px; }
+    .mm-node .mm-rel { font-size: 11px; color: #4e5969; margin-top: 4px; }
+    .mm-node.left { border-color: #1e6fff; }
+    .mm-node.left .mm-name { color: #1e6fff; }
+    .mm-node.right { border-color: #ff7875; }
+    .mm-node.right .mm-name { color: #ff4d4f; }
+    .mm-node.gold { border-color: #faad14; }
+    .mm-node.gold .mm-name { color: #d48806; }
+    .mm-node.center {
+      border-color: #7b61ff;
+      background: linear-gradient(135deg, #7b61ff, #4facfe);
+      min-width: 96px;
+    }
+    .mm-node.center .mm-name { color: #fff; font-size: 16px; }
+    .mm-node.center .mm-desc { color: rgba(255,255,255,0.85); }
+    .mindmap-footer {
+      padding: 10px 16px;
+      font-size: 12px;
+      color: #8f959e;
+      border-top: 1px solid #f0f1f2;
+      text-align: center;
+    }
+
+    /* 对话框内嵌思维导图（双击放大） */
+    .mindmap-inline {
+      position: relative;
+      width: 280px;
+      height: 178px;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      cursor: zoom-in;
+      background: #fafbfc;
+    }
+    .mindmap-scale {
+      position: relative;
+      width: 680px;
+      height: 430px;
+      transform: scale(0.4118);
+      transform-origin: top left;
+    }
+    .mindmap-vip {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 2;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #faad14, #ffd666);
+      color: #5a3b00;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .mindmap-tip {
+      font-size: 11px;
+      color: #9aa0a6;
+      margin-top: 6px;
+    }
+    .vip-tag {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #faad14, #ffd666);
+      color: #5a3b00;
+      font-size: 10px;
+      font-weight: 600;
+      vertical-align: 1px;
+    }
+
+    /* 提示 toast */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      z-index: 10003;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- 最左侧 Dock 栏 -->
+  <div class="dock">
+    <div class="dock-logo"><img src="pics/left.png" alt="迅雷"></div>
+    <div class="dock-item">
+      <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      下载
+    </div>
+    <div class="dock-item active">
+      <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+      云盘
+    </div>
+    <div class="dock-item">
+      <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+      游戏
+    </div>
+    <div class="dock-item">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+      会员
+    </div>
+    <div class="dock-item" style="margin-top:auto; margin-bottom:12px;">
+      <svg viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      更多
+    </div>
+  </div>
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.57 14 6 12.43 6 10.5S7.57 7 9.5 7 13 8.57 13 10.5 11.43 14 9.5 14z"/></svg>
+      搜索全网、下载、云盘或收藏地址
+    </div>
+    <div class="topbar-right">
+      <div class="avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=xunlei" alt="avatar"></div>
+      <div class="vip-btn">开通会员</div>
+      <div class="icon-btn"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg></div>
+      <div class="icon-btn"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></div>
+      <div class="icon-btn"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div>
+    </div>
+  </div>
+
+  <!-- 次级侧边栏 -->
+  <div class="sidebar">
+    <div class="nav-group">
+      <div class="nav-title">我的云盘</div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        全部文件
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+        最近
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        视频
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+        图片
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">常用</div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        云盘转存
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+        我的分享
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        回收站
+      </div>
+    </div>
+  </div>
+
+  <!-- 主内容 -->
+  <div class="main">
+    <div class="breadcrumb">
+      <span class="breadcrumb-back" id="breadcrumbBack">&lt; 返回</span>
+      <span id="breadcrumbText">全部文件</span>
+    </div>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="dropdown">
+          全部文件
+          <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="count" id="fileCount">共 6 项</div>
+      </div>
+      <div class="toolbar-right">
+        <div class="view-btn"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg></div>
+        <div class="view-btn"><svg viewBox="0 0 24 24"><path d="M4 6h4v2H4zm0 5h4v2H4zm0 5h4v2H4zm6-10h10v2H10zm0 5h10v2H10zm0 5h10v2H10z"/></svg></div>
+        <div class="add-btn">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          添加
+        </div>
+      </div>
+    </div>
+
+    <table class="file-table">
+      <thead>
+        <tr>
+          <th><div class="checkbox"></div></th>
+          <th>文件名</th>
+          <th>大小</th>
+          <th>修改时间</th>
+        </tr>
+      </thead>
+      <tbody id="fileTableBody">
+        <!-- 动态渲染 -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer-info">
+    <div class="storage">云盘空间：<b>3.3GB / 10.0GB</b> <span style="color:#1e6fff;cursor:pointer;">扩容&gt;</span></div>
+    <div style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#8f959e"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+      展开
+    </div>
+  </div>
+
+  <!-- 小雷鸟 -->
+  <div class="pet" id="pet" title="双击和我聊天">
+    <img src="pics/logo.png" alt="小雷鸟" />
+    <div class="pet-bubble" id="petBubble"></div>
+  </div>
+
+  <!-- 对话窗口 -->
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-avatar"><img src="pics/logo.png" alt="小雷鸟"></div>
+        <div>
+          <div class="chat-title">小雷鸟</div>
+          <div class="chat-subtitle">懂你的追剧宠物</div>
+        </div>
+      </div>
+      <div class="chat-close" id="chatClose">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </div>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <!-- 消息会动态插入 -->
+    </div>
+
+    <div class="chat-footer">
+      <input type="text" class="chat-input" id="chatInput" placeholder="问小雷鸟剧情、人物，或者让它帮你挑一部～" />
+      <button class="send-btn" id="sendBtn">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 播放器弹窗 -->
+  <div class="player-overlay" id="playerOverlay">
+    <div class="player-box" id="playerBox">
+      <div class="player-header">
+        <div class="player-title" id="playerTitle">甄嬛传.EP63.WEB-DL.4K.H264.AAC-CYW.mp4</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="player-close" id="fullscreenBtn" title="全屏">
+            <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          </div>
+          <div class="player-close" id="playerClose">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="player-main">
+        <div class="player-stage">
+          <div class="player-video-wrap">
+            <video id="playerVideo" controls controlsList="nofullscreen" poster=""></video>
+          </div>
+
+          <!-- 看中：播放器内小雷鸟 -->
+          <div class="watch-pet" id="watchPet" title="双击和小雷鸟聊剧情">
+            <img src="pics/logo.png" alt="小雷鸟">
+          </div>
+
+          <!-- 看中：情绪互动卡（自动触发） -->
+          <div class="mood-card" id="moodCard"></div>
+
+          <!-- 看中：看完后二创引导卡 -->
+          <div class="mood-card" id="endedCard"></div>
+        </div>
+
+        <!-- 看中：侧边浮层对话（展开时压缩视频画面） -->
+        <div class="watch-panel" id="watchPanel">
+          <div class="watch-panel-inner">
+            <div class="watch-header">
+              <div class="watch-header-left">
+                <div class="chat-avatar"><img src="pics/logo.png" alt="小雷鸟"></div>
+                <div>
+                  <div class="chat-title">小雷鸟</div>
+                  <div class="chat-subtitle">懂你的追剧宠物</div>
+                </div>
+              </div>
+              <div class="watch-close" id="watchClose">
+                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </div>
+            </div>
+            <div class="watch-video-card">
+              <div class="watch-thumb" id="watchThumb">EP63</div>
+              <div>
+                <div class="watch-video-name" id="watchVideoName">甄嬛传 第63集</div>
+                <div class="watch-video-sub">正在观看 · 看到哪问哪</div>
+              </div>
+            </div>
+            <div class="watch-grid"><!-- 由 dialogues.js 配置渲染 --></div>
+            <div class="watch-chat-body" id="watchBody"></div>
+            <div class="watch-chat-footer">
+              <input type="text" class="chat-input" id="watchInput" placeholder="问小雷鸟剧情、人物，边看边问～" />
+              <button class="send-btn" id="watchSend">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 播放器缩放柄 -->
+      <div class="player-resize" id="playerResize" title="拖动调整大小">
+        <svg viewBox="0 0 24 24"><path d="M22 22H20v-2h2v2zm0-4h-2v-2h2v2zm-4 4h-2v-2h2v2zm4-4h-2v-2h2v2zM22 8h-2V6h2v2z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人物关系思维导图弹层 -->
+  <div class="mindmap-overlay" id="mindmapOverlay">
+    <div class="mindmap-box">
+      <div class="mindmap-header">
+        <div>《甄嬛传》人物关系图 · 第63集前情</div>
+        <div class="mindmap-close" id="mindmapClose">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </div>
+      </div>
+      <div class="mindmap-canvas" id="mindmapCanvas"></div>
+      <div class="mindmap-footer">✨ 一键生成人物关系图 · 会员专属能力抢先看（DEMO 演示）</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="dialogues.js?v=10"></script>
+  <script>
+    const pet = document.getElementById('pet');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatClose = document.getElementById('chatClose');
+    const chatBody = document.getElementById('chatBody');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const toast = document.getElementById('toast');
+    const petBubble = document.getElementById('petBubble');
+    const playerOverlay = document.getElementById('playerOverlay');
+    const playerClose = document.getElementById('playerClose');
+    const playerTitle = document.getElementById('playerTitle');
+    const playerVideo = document.getElementById('playerVideo');
+
+    const fileTableBody = document.getElementById('fileTableBody');
+    const breadcrumbText = document.getElementById('breadcrumbText');
+    const breadcrumbBack = document.getElementById('breadcrumbBack');
+    const fileCount = document.getElementById('fileCount');
+
+    // 文件数据
+    const rootFiles = [
+      { name: '我的转存', type: 'folder', size: '-', time: '2026-07-25 22:01', sub: '' },
+      { name: '我的资源', type: 'folder', size: '-', time: '2026-07-19 21:37', sub: '' },
+      { name: '超级保险箱', type: 'folder', size: '-', time: '2026-07-19 21:37', sub: '文件随意存，保障数据安全' },
+      { name: '甄嬛传', type: 'folder', size: '7.83GB', time: '2026-08-09 15:03', sub: '' },
+      { name: '资料', type: 'folder', size: '-', time: '2026-07-25 20:46', sub: '' }
+    ];
+
+    const zhenhuanFiles = [
+      { name: '甄嬛传.EP62.WEB-DL.4K.H264.AAC-CYW.mp4', type: 'video', size: '2.61GB', time: '2026-08-09 15:03', sub: '已看完', current: '00:00' },
+      { name: '甄嬛传.EP63.WEB-DL.4K.H264.AAC-CYW.mp4', type: 'video', size: '2.61GB', time: '2026-08-09 15:03', sub: '未观看', current: '00:00' },
+      { name: '甄嬛传.EP64.WEB-DL.4K.H264.AAC-CYW.mp4', type: 'video', size: '2.61GB', time: '2026-08-09 15:03', sub: '未观看', current: '00:00' }
+    ];
+
+    let currentPath = 'root';
+
+    function renderFiles(files) {
+      fileTableBody.innerHTML = '';
+      files.forEach(file => {
+        const tr = document.createElement('tr');
+        tr.className = 'file-row';
+        if (file.type === 'folder') tr.classList.add('folder-row');
+        if (file.type === 'video') tr.classList.add('video-row');
+        if (file.current) tr.dataset.current = file.current;
+
+        const iconClass = file.type === 'folder' ? 'folder-icon' : 'video-icon';
+        const iconSvg = file.type === 'folder'
+          ? '<svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>'
+          : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+
+        tr.innerHTML = `
+          <td><div class="checkbox"></div></td>
+          <td>
+            <div class="file-name-cell">
+              <div class="file-icon ${iconClass}">${iconSvg}</div>
+              <div>
+                <div class="file-name">${file.name}</div>
+                ${file.sub ? `<div class="file-sub">${file.sub}</div>` : ''}
+              </div>
+            </div>
+          </td>
+          <td class="file-size">${file.size}</td>
+          <td class="file-time">${file.time}</td>
+        `;
+        fileTableBody.appendChild(tr);
+      });
+      fileCount.textContent = `共 ${files.length} 项`;
+      bindFileRows();
+    }
+
+    function bindFileRows() {
+      document.querySelectorAll('.folder-row').forEach(row => {
+        row.addEventListener('click', () => {
+          if (row.querySelector('.file-name').textContent === '甄嬛传') {
+            enterZhenhuan();
+          }
+        });
+      });
+      document.querySelectorAll('.video-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const file = row.querySelector('.file-name').textContent;
+          const current = row.dataset.current || '00:00';
+          openPlayer(file, current);
+        });
+      });
+    }
+
+    function enterZhenhuan() {
+      currentPath = 'zhenhuan';
+      breadcrumbText.textContent = '全部文件 > 甄嬛传';
+      breadcrumbBack.classList.add('show');
+      renderFiles(zhenhuanFiles);
+    }
+
+    function goBack() {
+      currentPath = 'root';
+      breadcrumbText.textContent = '全部文件';
+      breadcrumbBack.classList.remove('show');
+      renderFiles(rootFiles);
+    }
+
+    breadcrumbBack.addEventListener('click', goBack);
+
+    // 初始渲染根目录
+    renderFiles(rootFiles);
+
+    let isDragging = false;
+    let startX, startY, petLeft, petTop;
+
+    function updatePetPosition() {
+      const rect = pet.getBoundingClientRect();
+      petLeft = rect.left;
+      petTop = rect.top;
+    }
+    updatePetPosition();
+
+    pet.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = pet.getBoundingClientRect();
+      petLeft = rect.left;
+      petTop = rect.top;
+      pet.classList.add('dragging');
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      let newLeft = petLeft + dx;
+      let newTop = petTop + dy;
+      newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - 80));
+      newTop = Math.max(0, Math.min(newTop, window.innerHeight - 80));
+      pet.style.left = newLeft + 'px';
+      pet.style.top = newTop + 'px';
+      pet.style.right = 'auto';
+      pet.style.bottom = 'auto';
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      pet.classList.remove('dragging');
+      updatePetPosition();
+    });
+
+    function openChat() {
+      if (chatWindow.classList.contains('show')) return;
+      chatWindow.classList.add('show');
+      positionChatWindow();
+      petBubble.classList.add('hide');
+      if (chatBody.children.length === 0) {
+        showWelcome();
+      } else if (seriesFinished) {
+        pushPostwatchProactiveMessage();
+      }
+    }
+
+    pet.addEventListener('dblclick', openChat);
+    petBubble.addEventListener('click', openChat);
+
+    // 调试：URL 带 ?openchat 时自动打开对话框
+    if (location.search.includes('openchat')) openChat();
+
+    // 悬浮气泡文案
+    petBubble.innerHTML = DEMO_COPY.prewatch.bubble;
+    // 是否已看完整个文件夹（EP64 结尾触发）
+    let seriesFinished = false;
+    // 看后主动消息是否已推送（保留看前历史时用）
+    let postwatchPromptSent = false;
+
+    function showWelcome() {
+      // 先说问候语，说完后再出现推荐问题；看完全系列后切换为看后推荐
+      const copy = seriesFinished
+        ? { welcome: DEMO_COPY.postwatch.welcome, questions: DEMO_COPY.postwatch.questions }
+        : { welcome: DEMO_COPY.prewatch.welcome, questions: DEMO_COPY.prewatch.questions };
+      addPetMessage(copy.welcome);
+      setTimeout(() => {
+        appendActionsToLastBubble(copy.questions);
+        if (seriesFinished) postwatchPromptSent = true;
+      }, 800);
+    }
+
+    function pushPostwatchProactiveMessage() {
+      if (!seriesFinished || postwatchPromptSent) return;
+      const pendingMsg = createPendingPetMessage(false, 'ProfileAgent');
+      setTimeout(() => {
+        resolvePendingPetMessage(pendingMsg, DEMO_COPY.postwatch.proactive, DEMO_COPY.postwatch.questions, false);
+        postwatchPromptSent = true;
+      }, 760);
+    }
+
+    function appendActionsToLastBubble(actions) {
+      const bubbles = chatBody.querySelectorAll('.bubble.bird');
+      const lastBubble = bubbles[bubbles.length - 1];
+      if (!lastBubble) return;
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'bubble-actions';
+      actionsDiv.innerHTML = actions.map(a => `<button data-action="${a.action}">${a.text}</button>`).join('');
+      lastBubble.appendChild(actionsDiv);
+      bindActionButtons(lastBubble);
+      scrollToBottom();
+    }
+
+    function positionChatWindow() {
+      const petRect = pet.getBoundingClientRect();
+      let left = petRect.left - 380;
+      let top = petRect.top - 520;
+      if (left < 10) left = 10;
+      if (top < 70) top = 70;
+      if (left + 360 > window.innerWidth) left = window.innerWidth - 370;
+      if (top + 520 > window.innerHeight) top = window.innerHeight - 530;
+      chatWindow.style.left = left + 'px';
+      chatWindow.style.top = top + 'px';
+    }
+
+    chatClose.addEventListener('click', () => {
+      chatWindow.classList.remove('show');
+    });
+
+    function addPetMessage(html, actions = []) {
+      const msg = document.createElement('div');
+      msg.className = 'msg';
+      let actionsHtml = '';
+      if (actions.length) {
+        actionsHtml = '<div class="bubble-actions">' +
+          actions.map(a => `<button data-action="${a.action}">${a.text}</button>`).join('') +
+          '</div>';
+      }
+      msg.innerHTML = `
+        <div class="msg-pet-avatar"><img src="pics/logo.png" alt="小雷鸟"></div>
+        <div class="bubble bird">${html}${actionsHtml}</div>
+      `;
+      chatBody.appendChild(msg);
+      bindActionButtons(msg);
+      scrollToBottom();
+    }
+
+    function addUserMessage(text) {
+      const msg = document.createElement('div');
+      msg.className = 'msg user';
+      msg.innerHTML = `<div class="bubble user">${text}</div>`;
+      chatBody.appendChild(msg);
+      scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function bindActionButtons(container) {
+      container.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.action));
+      });
+      container.querySelectorAll('.highlight').forEach(el => {
+        el.addEventListener('click', () => handleAction('continue'));
+      });
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    const AGENT_LABEL = {
+      RecoAgent: 'RecoAgent · 智能推荐',
+      RecapAgent: 'RecapAgent · 前情回顾',
+      PlotQAAgent: 'PlotQAAgent · 剧情问答',
+      EmoAgent: 'EmoAgent · 情感共鸣',
+      RemixAgent: 'RemixAgent · AI 二创',
+      ProfileAgent: 'ProfileAgent · 追剧画像'
+    };
+
+    function agentPrefixHtml(agentKey, pending = true) {
+      const label = AGENT_LABEL[agentKey] || agentKey;
+      if (pending) {
+        return `<div class="agent-prefix is-pending"><span>正在调用 ${label}</span><span class="agent-dots"><i></i><i></i><i></i></span></div>`;
+      }
+      return `<div class="agent-prefix is-done"><span>由 ${label} 生成</span></div>`;
+    }
+
+    function createPendingPetMessage(isWatch, agentKey) {
+      const body = isWatch ? watchBody : chatBody;
+      const msg = document.createElement('div');
+      msg.className = 'msg';
+      msg.dataset.agent = agentKey;
+      msg.innerHTML = `
+        <div class="msg-pet-avatar"><img src="pics/logo.png" alt="小雷鸟"></div>
+        <div class="bubble bird">${agentPrefixHtml(agentKey, true)}<div class="agent-content"></div></div>
+      `;
+      body.appendChild(msg);
+      body.scrollTop = body.scrollHeight;
+      return msg;
+    }
+
+    function resolvePendingPetMessage(msg, html, actions = [], isWatch = false) {
+      const content = msg.querySelector('.agent-content');
+      const prefix = msg.querySelector('.agent-prefix');
+      const agentKey = msg.dataset.agent || 'RecoAgent';
+      if (prefix) prefix.outerHTML = agentPrefixHtml(agentKey, false);
+      content.innerHTML = html;
+      if (!isWatch && actions.length) {
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'bubble-actions';
+        actionsDiv.innerHTML = actions.map(a => `<button data-action="${a.action}">${a.text}</button>`).join('');
+        content.parentElement.appendChild(actionsDiv);
+      }
+      if (isWatch) bindWatchActions(msg);
+      else bindActionButtons(msg);
+      const body = isWatch ? watchBody : chatBody;
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function getPrewatchAgent(action) {
+      const map = {
+        q1: 'RecapAgent',
+        q2: 'RecoAgent',
+        q3: 'RecoAgent',
+        library: 'RecoAgent',
+        network: 'RecoAgent',
+        recommend: 'RecoAgent',
+        pw1: 'RecoAgent',
+        pw2: 'RecoAgent',
+        pw3: 'ProfileAgent',
+        'post-remix': 'RemixAgent',
+        'post-summary': 'ProfileAgent',
+        'post-next': 'RecoAgent',
+        continue: 'RecapAgent'
+      };
+      return map[action] || 'RecoAgent';
+    }
+
+    function getWatchAgent(action) {
+      if (action && action.startsWith('mood-')) return 'EmoAgent';
+      const map = {
+        wq1: 'PlotQAAgent',
+        wq2: 'PlotQAAgent',
+        'w-locate': 'PlotQAAgent',
+        'w-relations': 'PlotQAAgent',
+        'w-mindmap': 'PlotQAAgent',
+        'w-mood': 'EmoAgent',
+        'w-erchuang': 'RemixAgent',
+        'w-summary': 'ProfileAgent',
+        'w-recommend': 'RecoAgent'
+      };
+      return map[action] || 'PlotQAAgent';
+    }
+
+    // 看前/看后对话：文案全部来自 dialogues.js
+    function handleAction(action) {
+      const item = DEMO_COPY.prewatch.answers[action] || DEMO_COPY.postwatch.answers[action];
+      if (!item) return;
+      addUserMessage(item.user);
+      const agent = getPrewatchAgent(action);
+      const pendingMsg = createPendingPetMessage(false, agent);
+      setTimeout(() => {
+        resolvePendingPetMessage(pendingMsg, item.pet, item.actions || [], false);
+        if (item.play) openPlayer(item.play, '00:00');
+        if (item.go) location.href = item.go;
+      }, 760);
+    }
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      addUserMessage(text);
+      chatInput.value = '';
+      const pendingMsg = createPendingPetMessage(false, seriesFinished ? 'RecoAgent' : 'RecapAgent');
+      setTimeout(() => {
+        resolvePendingPetMessage(pendingMsg, DEMO_COPY.prewatch.fallback, [], false);
+      }, 760);
+    }
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    function openPlayer(file, current) {
+      playerTitle.textContent = file;
+      const epMatch = file.match(/EP(\d+)/i);
+      if (epMatch) {
+        const ep = parseInt(epMatch[1], 10);
+        currentEp = ep;
+        playerVideo.src = `video/${ep}.mp4`;
+        playerVideo.load();
+        watchThumb.textContent = `EP${ep}`;
+        watchVideoName.textContent = `甄嬛传 第${ep}集`;
+      }
+      moodTriggered = false;
+      endedShown = false;
+      hideMoodCard();
+      endedCard.classList.remove('show');
+      playerOverlay.classList.add('show');
+      // 一次只出现一只小雷鸟：播放时隐藏看前的悬浮宠物
+      pet.style.display = 'none';
+      showToast(`正在打开 ${file}`);
+    }
+
+    /* ===== 看中：全屏 / 侧边浮层 / 情绪互动 ===== */
+    const playerBox = document.getElementById('playerBox');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const watchPet = document.getElementById('watchPet');
+    const watchPanel = document.getElementById('watchPanel');
+    const watchClose = document.getElementById('watchClose');
+    const watchBody = document.getElementById('watchBody');
+    const watchInput = document.getElementById('watchInput');
+    const watchSend = document.getElementById('watchSend');
+    const watchThumb = document.getElementById('watchThumb');
+    const watchVideoName = document.getElementById('watchVideoName');
+    const moodCard = document.getElementById('moodCard');
+
+    // 容器级全屏（小雷鸟和浮层都在容器内，会一起进入全屏）
+    fullscreenBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else playerBox.requestFullscreen();
+    });
+
+    // 拦截：若视频元素被原生方式全屏（右键/菜单等），改为对播放器容器全屏，保证小雷鸟可见
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement === playerVideo) {
+        document.exitFullscreen()
+          .then(() => playerBox.requestFullscreen())
+          .catch(() => {});
+      }
+    });
+
+    // 播放器缩放柄：拖拽调整播放器大小
+    const playerResize = document.getElementById('playerResize');
+    let resizing = false, rsX = 0, rsY = 0, rsW = 0, rsH = 0;
+    playerResize.addEventListener('mousedown', (e) => {
+      resizing = true;
+      rsX = e.clientX;
+      rsY = e.clientY;
+      rsW = playerBox.offsetWidth;
+      rsH = playerBox.offsetHeight;
+      document.body.style.userSelect = 'none';
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!resizing) return;
+      const minW = 420, minH = 280;
+      const maxW = window.innerWidth * 0.95;
+      const maxH = window.innerHeight * 0.9;
+      const w = Math.min(maxW, Math.max(minW, rsW + e.clientX - rsX));
+      const h = Math.min(maxH, Math.max(minH, rsH + e.clientY - rsY));
+      playerBox.style.width = w + 'px';
+      playerBox.style.height = h + 'px';
+    });
+    const endResize = () => {
+      if (!resizing) return;
+      resizing = false;
+      document.body.style.userSelect = '';
+    };
+    document.addEventListener('mouseup', endResize);
+    document.addEventListener('mouseleave', endResize);
+
+    // 双击播放器内小雷鸟 → 打开看中侧边浮层
+    watchPet.addEventListener('dblclick', () => {
+      if (watchPetMoved) return; // 刚拖完不触发对话
+      watchPanel.classList.add('show');
+      if (watchBody.children.length === 0) watchWelcome();
+    });
+
+    // 播放器内小雷鸟可自由拖动（范围限制在视频区内，侧边浮层位置固定）
+    let watchPetDragging = false, watchPetMoved = false, wpX = 0, wpY = 0, wpLeft = 0, wpTop = 0;
+    watchPet.addEventListener('mousedown', (e) => {
+      watchPetDragging = true;
+      watchPetMoved = false;
+      wpX = e.clientX;
+      wpY = e.clientY;
+      const stageRect = watchPet.parentElement.getBoundingClientRect();
+      const rect = watchPet.getBoundingClientRect();
+      wpLeft = rect.left - stageRect.left;
+      wpTop = rect.top - stageRect.top;
+      watchPet.style.animation = 'none';
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!watchPetDragging) return;
+      const stageRect = watchPet.parentElement.getBoundingClientRect();
+      let newLeft = wpLeft + e.clientX - wpX;
+      let newTop = wpTop + e.clientY - wpY;
+      newLeft = Math.max(0, Math.min(newLeft, stageRect.width - 56));
+      newTop = Math.max(0, Math.min(newTop, stageRect.height - 56));
+      if (Math.abs(e.clientX - wpX) + Math.abs(e.clientY - wpY) > 5) watchPetMoved = true;
+      watchPet.style.left = newLeft + 'px';
+      watchPet.style.top = newTop + 'px';
+      watchPet.style.right = 'auto';
+      watchPet.style.bottom = 'auto';
+    });
+    document.addEventListener('mouseup', () => {
+      if (!watchPetDragging) return;
+      watchPetDragging = false;
+      watchPet.style.animation = '';
+      setTimeout(() => { watchPetMoved = false; }, 100);
+    });
+    watchClose.addEventListener('click', () => watchPanel.classList.remove('show'));
+
+    function watchWelcome() {
+      addWatchPetMessage(DEMO_COPY.watch.welcome(currentEp));
+      setTimeout(() => {
+        appendWatchActions(DEMO_COPY.watch.questions);
+      }, 800);
+    }
+
+    function addWatchPetMessage(html) {
+      const msg = document.createElement('div');
+      msg.className = 'msg';
+      msg.innerHTML = `
+        <div class="msg-pet-avatar"><img src="pics/logo.png" alt="小雷鸟"></div>
+        <div class="bubble bird">${html}</div>
+      `;
+      watchBody.appendChild(msg);
+      bindWatchActions(msg);
+      watchBody.scrollTop = watchBody.scrollHeight;
+    }
+
+    function addWatchUserMessage(text) {
+      const msg = document.createElement('div');
+      msg.className = 'msg user';
+      msg.innerHTML = `<div class="bubble user">${text}</div>`;
+      watchBody.appendChild(msg);
+      watchBody.scrollTop = watchBody.scrollHeight;
+    }
+
+    function appendWatchActions(actions) {
+      const bubbles = watchBody.querySelectorAll('.bubble.bird');
+      const lastBubble = bubbles[bubbles.length - 1];
+      if (!lastBubble) return;
+      const div = document.createElement('div');
+      div.className = 'bubble-actions';
+      div.innerHTML = actions.map(a =>
+        `<button data-waction="${a.action}">${a.text}${a.vip ? '<span class="vip-tag">VIP</span>' : ''}</button>`
+      ).join('');
+      lastBubble.appendChild(div);
+      bindWatchActions(lastBubble);
+      watchBody.scrollTop = watchBody.scrollHeight;
+    }
+
+    function bindWatchActions(container) {
+      container.querySelectorAll('[data-waction]').forEach(btn => {
+        btn.addEventListener('click', () => handleWatchAction(btn.dataset.waction));
+      });
+      container.querySelectorAll('.seek-link').forEach(el => {
+        el.addEventListener('click', () => seekTo(parseInt(el.dataset.seek, 10)));
+      });
+    }
+
+    function seekTo(sec) {
+      playerVideo.currentTime = sec;
+      playerVideo.play();
+      showToast(`已跳转到 ${formatTime(sec)}`);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // 看中对话：文案全部来自 dialogues.js 的 DEMO_COPY.watch
+    function handleWatchAction(action) {
+      // 情绪选项（w-mood 追问按钮，与自动互动卡共用配置）
+      if (action.startsWith('mood-')) {
+        const opt = DEMO_COPY.watch.moodOptions.find(o => 'mood-' + o.key === action);
+        if (!opt) return;
+        addWatchUserMessage(opt.label);
+        const pendingMsg = createPendingPetMessage(true, 'EmoAgent');
+        setTimeout(() => resolvePendingPetMessage(pendingMsg, opt.reply, [], true), 760);
+        return;
+      }
+      const item = DEMO_COPY.watch.responses[action];
+      if (!item) return;
+      addWatchUserMessage(item.user);
+      const pendingMsg = createPendingPetMessage(true, getWatchAgent(action));
+      setTimeout(() => resolvePendingPetMessage(pendingMsg, item.pet, [], true), 760);
+      // 需要跳转页面的入口（如 AI 二创）
+      if (item.go) {
+        setTimeout(() => { location.href = item.go; }, 1200);
+      }
+      // 回答后附带按钮（如：生成思维导图）
+      if (item.actions) {
+        setTimeout(() => appendWatchActions(item.actions), 980);
+      }
+      // 情绪打卡追问：展示情绪选项按钮
+      if (action === 'w-mood') {
+        setTimeout(() => appendWatchActions(
+          DEMO_COPY.watch.moodOptions.map(o => ({ text: o.label, action: 'mood-' + o.key }))
+        ), 980);
+      }
+      // 生成人物关系思维导图：回复后把缩略图发进对话框，双击放大
+      if (action === 'w-mindmap') {
+        setTimeout(addWatchMindmapMessage, 1200);
+      }
+    }
+
+    // 对话框内的思维导图缩略卡
+    function addWatchMindmapMessage() {
+      const msg = document.createElement('div');
+      msg.className = 'msg';
+      msg.innerHTML = `
+        <div class="msg-pet-avatar"><img src="pics/logo.png" alt="小雷鸟"></div>
+        <div class="bubble bird" style="max-width:none;">
+          <div class="mindmap-inline" title="双击放大查看">
+            <div class="mindmap-vip">👑 会员功能</div>
+            <div class="mindmap-scale">${buildMindmapHtml()}</div>
+          </div>
+          <div class="mindmap-tip">双击图片可放大查看</div>
+        </div>
+      `;
+      watchBody.appendChild(msg);
+      msg.querySelector('.mindmap-inline').addEventListener('dblclick', openMindmap);
+      watchBody.scrollTop = watchBody.scrollHeight;
+    }
+
+    /* 人物关系思维导图 */
+    const mindmapOverlay = document.getElementById('mindmapOverlay');
+    const mindmapCanvas = document.getElementById('mindmapCanvas');
+    const mindmapClose = document.getElementById('mindmapClose');
+
+    function openMindmap() {
+      mindmapCanvas.innerHTML = buildMindmapHtml();
+      mindmapOverlay.classList.add('show');
+    }
+    mindmapClose.addEventListener('click', () => mindmapOverlay.classList.remove('show'));
+    mindmapOverlay.addEventListener('click', (e) => {
+      if (e.target === mindmapOverlay) mindmapOverlay.classList.remove('show');
+    });
+
+    function buildMindmapHtml() {
+      const data = DEMO_COPY.watch.mindmap;
+      const W = 680, H = 430;
+      const center = { x: 340, y: 215 };
+      const ys = [80, 215, 350];
+      const leftX = 115, rightX = 565;
+
+      let nodes = '';
+      let paths = '';
+
+      function nodeHtml(n, x, y, cls) {
+        return `<div class="mm-node ${cls}" style="left:${x}px;top:${y}px;">
+          <div class="mm-name">${n.name}</div>
+          <div class="mm-desc">${n.desc}</div>
+          ${n.rel ? `<div class="mm-rel">${n.rel}</div>` : ''}
+        </div>`;
+      }
+      function curve(x1, y1, x2, y2, color) {
+        const mx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}"
+          stroke="${color}" stroke-width="2" fill="none" opacity="0.45"/>`;
+      }
+
+      // 中心节点
+      nodes += nodeHtml(data.center, center.x, center.y, 'center');
+      // 左侧（自己人）
+      data.left.forEach((n, i) => {
+        const cls = n.name === '皇上' ? 'gold' : 'left';
+        nodes += nodeHtml(n, leftX, ys[i], cls);
+        paths += curve(center.x - 52, center.y, leftX + 62, ys[i], cls === 'gold' ? '#faad14' : '#1e6fff');
+      });
+      // 右侧（对手阵营）
+      data.right.forEach((n, i) => {
+        nodes += nodeHtml(n, rightX, ys[i], 'right');
+        paths += curve(center.x + 52, center.y, rightX - 62, ys[i], '#ff7875');
+      });
+
+      return `<svg class="mm-svg" width="${W}" height="${H}">${paths}</svg>${nodes}`;
+    }
+
+    // 功能宫格：从配置渲染并绑定点击
+    const watchGrid = document.querySelector('.watch-grid');
+    watchGrid.innerHTML = DEMO_COPY.watch.blocks.map(b => `
+      <div class="watch-block" data-waction="${b.action}">${b.icon} ${b.title}<span>${b.sub}</span></div>
+    `).join('');
+    document.querySelectorAll('.watch-block').forEach(block => {
+      block.addEventListener('click', () => {
+        if (!watchPanel.classList.contains('show')) watchPanel.classList.add('show');
+        if (watchBody.children.length === 0) watchWelcome();
+        setTimeout(() => handleWatchAction(block.dataset.waction), 100);
+      });
+    });
+
+    // 浮层输入框
+    function sendWatchMessage() {
+      const text = watchInput.value.trim();
+      if (!text) return;
+      addWatchUserMessage(text);
+      watchInput.value = '';
+      const pendingMsg = createPendingPetMessage(true, 'PlotQAAgent');
+      setTimeout(() => {
+        resolvePendingPetMessage(pendingMsg, DEMO_COPY.watch.fallback, [], true);
+      }, 760);
+    }
+    watchSend.addEventListener('click', sendWatchMessage);
+    watchInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendWatchMessage();
+    });
+
+    // Case 3：情绪互动卡。配置见 dialogues.js 的 DEMO_COPY.watch.moodCard / moodOptions
+    let moodTriggered = false;
+    let moodHideTimer = null;
+    let moodCountdownTimer = null;
+    let currentEp = 63;
+    playerVideo.addEventListener('timeupdate', () => {
+      const cfg = DEMO_COPY.watch.moodCard;
+      const t = playerVideo.currentTime;
+      if (t < cfg.triggerSec - 5) moodTriggered = false; // 拖回前面后，再次播到触发点可重新弹出
+      if (moodTriggered || !playerOverlay.classList.contains('show')) return;
+      if (currentEp === cfg.triggerEp && t >= cfg.triggerSec) {
+        moodTriggered = true;
+        showMoodCard();
+      }
+    });
+
+    function showMoodCard() {
+      endedCard.classList.remove('show'); // 与二创引导卡互斥
+      const cfg = DEMO_COPY.watch.moodCard;
+      const options = DEMO_COPY.watch.moodOptions;
+      moodCard.innerHTML = `
+        <div class="mood-card-title">${cfg.title}</div>
+        <div class="mood-card-options">
+          ${options.map(o => `<button data-mood="${o.key}">${o.label}</button>`).join('')}
+        </div>
+        <div class="mood-card-countdown" id="moodCountdown">${cfg.countdownText(cfg.countdownSec)}</div>
+      `;
+      moodCard.classList.add('show');
+      moodCard.querySelectorAll('[data-mood]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const opt = options.find(o => o.key === btn.dataset.mood);
+          moodCard.innerHTML = `<div class="mood-card-thanks">${opt ? opt.reply : ''}</div>`;
+          clearInterval(moodCountdownTimer);
+          clearTimeout(moodHideTimer);
+          moodHideTimer = setTimeout(hideMoodCard, (cfg.replyLingerSec || 12) * 1000);
+        });
+      });
+      // 倒计时，未选择自动消失（不打扰）
+      let countdown = cfg.countdownSec;
+      clearInterval(moodCountdownTimer);
+      clearTimeout(moodHideTimer);
+      moodCountdownTimer = setInterval(() => {
+        countdown--;
+        const el = document.getElementById('moodCountdown');
+        if (el) el.textContent = cfg.countdownText(countdown);
+        if (countdown <= 0) hideMoodCard();
+      }, 1000);
+    }
+
+    function hideMoodCard() {
+      clearInterval(moodCountdownTimer);
+      clearTimeout(moodHideTimer);
+      moodCard.classList.remove('show');
+    }
+
+    // 结尾前 3 秒 → 弹出引导卡（EP63：二创；EP64：追剧时光总结）
+    const endedCard = document.getElementById('endedCard');
+    let endedShown = false;
+    playerVideo.addEventListener('timeupdate', () => {
+      const d = playerVideo.duration || 0;
+      if (!d) return;
+      if (d - playerVideo.currentTime > 3.5) endedShown = false; // 拖回前面可重新触发
+      if (endedShown || d - playerVideo.currentTime > 3) return;
+      if (currentEp === 63) {
+        endedShown = true;
+        showGuideCard(DEMO_COPY.erchuang.endedCard, 'erchuang.html');
+      } else if (currentEp === 64) {
+        endedShown = true;
+        seriesFinished = true; // 看完整个文件夹 → 进入看后推荐流程
+        postwatchPromptSent = false; // 下次进小雷鸟时主动推送看后链路
+        showGuideCard(DEMO_COPY.summary.entryCard, 'summary.html');
+      }
+    });
+
+    function showGuideCard(cfg, url) {
+      hideMoodCard(); // 与情绪互动卡互斥，避免重合
+      endedCard.innerHTML = `
+        <div class="mood-card-title">${cfg.title}</div>
+        <div class="mood-card-options">
+          <button data-ended="go">${cfg.confirm}</button>
+        </div>
+      `;
+      endedCard.classList.add('show');
+      endedCard.querySelector('[data-ended="go"]').addEventListener('click', () => {
+        location.href = url;
+      });
+    }
+    // 重新播放时收起引导卡
+    playerVideo.addEventListener('play', () => endedCard.classList.remove('show'));
+
+    // 看完后回到首页：气泡切换为看后推荐文案
+    function applyPostwatchBubble() {
+      if (!seriesFinished) return;
+      petBubble.innerHTML = DEMO_COPY.postwatch.bubble;
+      petBubble.classList.remove('hide');
+    }
+
+    playerClose.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      playerOverlay.classList.remove('show');
+      watchPanel.classList.remove('show');
+      hideMoodCard();
+      endedCard.classList.remove('show');
+      playerVideo.pause();
+      pet.style.display = '';
+      applyPostwatchBubble();
+    });
+    playerOverlay.addEventListener('click', (e) => {
+      if (e.target === playerOverlay) {
+        playerOverlay.classList.remove('show');
+        watchPanel.classList.remove('show');
+        hideMoodCard();
+        playerVideo.pause();
+        pet.style.display = '';
+        applyPostwatchBubble();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      const rect = pet.getBoundingClientRect();
+      let left = rect.left, top = rect.top;
+      left = Math.min(left, window.innerWidth - 80);
+      top = Math.min(top, window.innerHeight - 80);
+      pet.style.left = left + 'px';
+      pet.style.top = top + 'px';
+      pet.style.right = 'auto';
+      pet.style.bottom = 'auto';
+      if (chatWindow.classList.contains('show')) positionChatWindow();
+    });
+
+    // 调试：URL 带 ?watch 时自动打开播放器 + 看中浮层；?watchplayer 只开播放器；?mindmap 直接看思维导图
+    if (location.search.includes('watch')) {
+      openPlayer('甄嬛传.EP63.WEB-DL.4K.H264.AAC-CYW.mp4', '00:00');
+      if (!location.search.includes('watchplayer')) {
+        watchPanel.classList.add('show');
+        watchWelcome();
+      }
+    }
+    if (location.search.includes('mindmap')) openMindmap();
+    // 调试：URL 带 ?postwatch 模拟"已看完全系列"状态
+    if (location.search.includes('postwatch')) {
+      seriesFinished = true;
+      applyPostwatchBubble();
+    }
+  </script>
+</body>
+</html>

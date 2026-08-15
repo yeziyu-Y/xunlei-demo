@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的追剧时光 - 小雷鸟</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #eef3fb 0%, #f7f8fa 360px);
+      color: #1f2329;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    /* 顶部导航 */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+    .nav-left img { width: 30px; height: 30px; object-fit: contain; }
+    .nav-actions { display: flex; gap: 10px; }
+    .share-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #faad14, #ffd666);
+      color: #5a3b00;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .share-btn:hover { opacity: 0.9; }
+    .back-link {
+      padding: 8px 14px;
+      border: 1px solid #d9dce0;
+      border-radius: 16px;
+      font-size: 13px;
+      color: #4e5969;
+      background: #fff;
+      text-decoration: none;
+      transition: all .15s;
+    }
+    .back-link:hover { border-color: #1e6fff; color: #1e6fff; }
+
+    /* 称号 Hero */
+    .hero {
+      text-align: center;
+      padding: 36px 24px 32px;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 10%, rgba(79,172,254,0.22), transparent),
+        radial-gradient(ellipse 60% 50% at 80% 20%, rgba(123,97,255,0.18), transparent),
+        linear-gradient(160deg, #ffffff, #eef3fd);
+      border: 1px solid #e8e9eb;
+      box-shadow: 0 6px 24px rgba(30,111,255,0.08);
+      margin-bottom: 16px;
+    }
+    .hero img.pet { width: 84px; margin-bottom: 10px; }
+    .hero-sub { font-size: 13px; color: #8f959e; letter-spacing: 1px; }
+    .hero-honor {
+      font-size: 40px;
+      font-weight: 800;
+      margin: 10px 0 8px;
+      background: linear-gradient(90deg, #ffd666, #ff9c6e, #7dd3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 2px;
+    }
+    .hero-desc { font-size: 12px; color: #8f959e; }
+    .hero-crown { font-size: 22px; }
+
+    /* 通用卡片 */
+    .card {
+      background: #fff;
+      border: 1px solid #e8e9eb;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(30,111,255,0.04);
+    }
+    .card-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: #1f2329; }
+
+    /* 数据格 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .stat-item {
+      background: #fff;
+      border: 1px solid #e8e9eb;
+      border-radius: 14px;
+      padding: 16px 8px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(30,111,255,0.04);
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #1e6fff, #4facfe);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .stat-label { font-size: 11px; color: #8f959e; margin-top: 6px; }
+
+    /* 情绪曲线 */
+    .mood-svg { width: 100%; height: 120px; display: block; }
+    .mood-peak { font-size: 12px; color: #8f959e; margin-top: 8px; }
+
+    /* 人物评分 */
+    .char-row { margin-bottom: 14px; }
+    .char-row:last-child { margin-bottom: 0; }
+    .char-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .char-name { font-weight: 600; color: #1f2329; }
+    .char-name span { font-weight: 400; color: #8f959e; font-size: 12px; margin-left: 6px; }
+    .char-score { color: #1e6fff; font-weight: 600; }
+    .char-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: #eef1f4;
+      overflow: hidden;
+    }
+    .char-bar-inner {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #1e6fff, #4facfe);
+    }
+
+    /* 人格卡 */
+    .personality-name {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ffd666, #ff9c6e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+    .personality-desc { font-size: 13px; color: #4e5969; line-height: 1.7; }
+
+    /* 徽章 */
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 7px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      background: #fff8e6;
+      border: 1px solid #ffe7ba;
+      color: #d48806;
+    }
+
+    .footer-note { text-align: center; font-size: 11px; color: #a8adb8; margin-top: 24px; }
+
+    /* 海报弹层 */
+    .poster-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .poster-overlay.show { display: flex; }
+    .poster-img {
+      width: 340px;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .poster-actions { display: flex; gap: 10px; }
+    .poster-btn {
+      padding: 9px 20px;
+      border-radius: 16px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .poster-btn.primary { background: linear-gradient(90deg, #1e6fff, #4facfe); color: #fff; }
+    .poster-btn.ghost { background: rgba(255,255,255,0.12); color: #e8eaed; }
+    .poster-tip { font-size: 12px; color: #9aa3c7; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="nav">
+      <div class="nav-left">
+        <img src="pics/logo.png" alt="小雷鸟">
+        <span>小雷鸟 · 追剧时光</span>
+      </div>
+      <div class="nav-actions">
+        <a class="back-link" href="index.html">‹ 返回云盘</a>
+        <button class="share-btn" id="shareBtn">✦ 生成分享海报</button>
+      </div>
+    </div>
+
+    <!-- 称号 -->
+    <div class="hero">
+      <img class="pet" src="pics/logo.png" alt="小雷鸟">
+      <div class="hero-sub" id="heroSub"></div>
+      <div class="hero-honor" id="heroHonor"></div>
+      <div class="hero-desc" id="heroDesc"></div>
+    </div>
+
+    <!-- 核心数据 -->
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <!-- 情绪波动 -->
+    <div class="card">
+      <div class="card-title">情绪波动曲线</div>
+      <svg class="mood-svg" id="moodSvg" viewBox="0 0 640 120" preserveAspectRatio="none"></svg>
+      <div class="mood-peak" id="moodPeak"></div>
+    </div>
+
+    <!-- 人物评分 -->
+    <div class="card">
+      <div class="card-title">人物评分</div>
+      <div id="charList"></div>
+    </div>
+
+    <!-- 追剧人格 -->
+    <div class="card">
+      <div class="card-title">追剧人格</div>
+      <div class="personality-name" id="personalityName"></div>
+      <div class="personality-desc" id="personalityDesc"></div>
+    </div>
+
+    <!-- 徽章 -->
+    <div class="card">
+      <div class="card-title">本季徽章</div>
+      <div class="badges" id="badgeList"></div>
+    </div>
+
+    <div class="footer-note">迅雷云盘 · 小雷鸟追剧宠物</div>
+  </div>
+
+  <!-- 海报弹层 -->
+  <div class="poster-overlay" id="posterOverlay">
+    <img class="poster-img" id="posterImg" alt="分享海报">
+    <div class="poster-tip" id="posterTip"></div>
+    <div class="poster-actions">
+      <button class="poster-btn ghost" id="posterClose">关闭</button>
+      <button class="poster-btn primary" id="posterDownload">保存图片</button>
+    </div>
+  </div>
+
+  <canvas id="posterCanvas" width="750" height="1100" style="display:none;"></canvas>
+
+  <script src="dialogues.js?v=10"></script>
+  <script>
+    const cfg = DEMO_COPY.summary.page;
+
+    // 填充页面
+    document.getElementById('heroSub').textContent = cfg.subtitle;
+    document.getElementById('heroHonor').textContent = cfg.honor;
+    document.getElementById('heroDesc').textContent = cfg.honorDesc;
+
+    document.getElementById('statsGrid').innerHTML = cfg.stats.map(s => `
+      <div class="stat-item">
+        <div class="stat-value">${s.value}</div>
+        <div class="stat-label">${s.label}</div>
+      </div>
+    `).join('');
+
+    // 情绪波动曲线（平滑曲线 + 渐变填充）
+    (function drawMood() {
+      const svg = document.getElementById('moodSvg');
+      const data = cfg.moodCurve;
+      const W = 640, H = 120, pad = 10;
+      const max = Math.max(...data);
+      const xs = data.map((_, i) => pad + i * (W - pad * 2) / (data.length - 1));
+      const ys = data.map(v => H - pad - (v / max) * (H - pad * 2));
+      let path = `M ${xs[0]} ${ys[0]}`;
+      for (let i = 1; i < data.length; i++) {
+        const cx = (xs[i - 1] + xs[i]) / 2;
+        path += ` C ${cx} ${ys[i - 1]}, ${cx} ${ys[i]}, ${xs[i]} ${ys[i]}`;
+      }
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="moodFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4facfe" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#4facfe" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="${path} L ${xs[xs.length-1]} ${H} L ${xs[0]} ${H} Z" fill="url(#moodFill)"/>
+        <path d="${path}" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+        ${xs.map((x, i) => `<circle cx="${x}" cy="${ys[i]}" r="3.5" fill="#7dd3fc"/>`).join('')}
+      `;
+      document.getElementById('moodPeak').textContent = cfg.moodPeakText;
+    })();
+
+    // 人物评分
+    document.getElementById('charList').innerHTML = cfg.characterRatings.map(c => `
+      <div class="char-row">
+        <div class="char-head">
+          <div class="char-name">${c.name}<span>${c.comment}</span></div>
+          <div class="char-score">${c.score}</div>
+        </div>
+        <div class="char-bar"><div class="char-bar-inner" style="width:${c.score * 10}%"></div></div>
+      </div>
+    `).join('');
+
+    // 追剧人格 + 徽章
+    document.getElementById('personalityName').textContent = cfg.personality.name;
+    document.getElementById('personalityDesc').textContent = cfg.personality.desc;
+    document.getElementById('badgeList').innerHTML = cfg.badges.map(b => `<div class="badge">🏅 ${b}</div>`).join('');
+
+    /* ===== 分享海报（Canvas 生成） ===== */
+    const posterOverlay = document.getElementById('posterOverlay');
+    const posterImg = document.getElementById('posterImg');
+    const posterCanvas = document.getElementById('posterCanvas');
+    let posterDataUrl = '';
+
+    document.getElementById('shareBtn').addEventListener('click', generatePoster);
+    // 调试：URL 带 ?poster 直接生成海报
+    if (location.search.includes('poster')) generatePoster();
+    document.getElementById('posterClose').addEventListener('click', () => posterOverlay.classList.remove('show'));
+    posterOverlay.addEventListener('click', (e) => {
+      if (e.target === posterOverlay) posterOverlay.classList.remove('show');
+    });
+    document.getElementById('posterDownload').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = posterDataUrl;
+      a.download = '我的追剧时光.png';
+      a.click();
+    });
+
+    function generatePoster() {
+      const ctx = posterCanvas.getContext('2d');
+      const W = 750, H = 1100;
+
+      // 背景
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#1c2250');
+      bg.addColorStop(0.5, '#1a1f45');
+      bg.addColorStop(1, '#0f1226');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 装饰圆
+      ctx.fillStyle = 'rgba(79,172,254,0.18)';
+      ctx.beginPath(); ctx.arc(80, 120, 130, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(123,97,255,0.16)';
+      ctx.beginPath(); ctx.arc(690, 240, 160, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(250,173,20,0.10)';
+      ctx.beginPath(); ctx.arc(650, 950, 120, 0, Math.PI * 2); ctx.fill();
+
+      const logo = new Image();
+      logo.src = 'pics/logo.png';
+      logo.onload = () => {
+        ctx.drawImage(logo, W / 2 - 55, 70, 110, 110);
+        drawTexts();
+      };
+      logo.onerror = drawTexts; // 图片失败也照常生成
+
+      function drawTexts() {
+        ctx.textAlign = 'center';
+
+        ctx.fillStyle = '#9aa3c7';
+        ctx.font = '24px sans-serif';
+        ctx.fillText('我的追剧时光 · 2026 夏', W / 2, 230);
+
+        // 称号
+        const honorGrad = ctx.createLinearGradient(W / 2 - 220, 0, W / 2 + 220, 0);
+        honorGrad.addColorStop(0, '#ffd666');
+        honorGrad.addColorStop(0.5, '#ff9c6e');
+        honorGrad.addColorStop(1, '#7dd3fc');
+        ctx.fillStyle = honorGrad;
+        ctx.font = '800 64px sans-serif';
+        ctx.fillText(`「${cfg.honor}」`, W / 2, 330);
+
+        ctx.fillStyle = '#7f86a8';
+        ctx.font = '20px sans-serif';
+        ctx.fillText(cfg.honorDesc, W / 2, 375);
+
+        // 数据白卡
+        roundRect(ctx, 60, 430, W - 120, 240, 24);
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fill();
+        cfg.stats.forEach((s, i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const x = 60 + (W - 120) * (col === 0 ? 0.25 : 0.75);
+          const y = 500 + row * 110;
+          ctx.fillStyle = '#1e6fff';
+          ctx.font = '700 40px sans-serif';
+          ctx.fillText(s.value, x, y);
+          ctx.fillStyle = '#8f959e';
+          ctx.font = '20px sans-serif';
+          ctx.fillText(s.label, x, y + 36);
+        });
+
+        // 追剧人格
+        ctx.fillStyle = '#e8eaed';
+        ctx.font = '24px sans-serif';
+        ctx.fillText('我的追剧人格', W / 2, 740);
+        ctx.fillStyle = '#ffd666';
+        ctx.font = '700 40px sans-serif';
+        ctx.fillText(cfg.personality.name, W / 2, 795);
+
+        // 徽章
+        ctx.font = '22px sans-serif';
+        const badgeY = 880;
+        const rows = [cfg.badges.slice(0, 2), cfg.badges.slice(2)];
+        rows.forEach((rowBadges, r) => {
+          const widths = rowBadges.map(b => ctx.measureText(b).width + 56);
+          const total = widths.reduce((a, b) => a + b, 0) + (rowBadges.length - 1) * 16;
+          let x = (W - total) / 2;
+          rowBadges.forEach((b, i) => {
+            roundRect(ctx, x, badgeY + r * 62, widths[i], 46, 23);
+            ctx.fillStyle = 'rgba(250,173,20,0.15)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(250,173,20,0.5)';
+            ctx.stroke();
+            ctx.fillStyle = '#ffd666';
+            ctx.textAlign = 'center';
+            ctx.fillText(b, x + widths[i] / 2, badgeY + r * 62 + 31);
+            x += widths[i] + 16;
+          });
+        });
+
+        // 底部
+        ctx.fillStyle = '#5c6180';
+        ctx.font = '20px sans-serif';
+        ctx.fillText('迅雷云盘 · 小雷鸟追剧宠物', W / 2, H - 50);
+
+        posterDataUrl = posterCanvas.toDataURL('image/png');
+        posterImg.src = posterDataUrl;
+        document.getElementById('posterTip').textContent = cfg.posterTip;
+        posterOverlay.classList.add('show');
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+    }
+  </script>
+</body>
+</html>

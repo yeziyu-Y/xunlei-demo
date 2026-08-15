@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 二创 · 名场面重制 - 小雷鸟</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #eef3fb 0%, #f5f6f7 320px);
+      color: #1f2329;
+      min-height: 100vh;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-left img { width: 34px; height: 34px; object-fit: contain; }
+    .topbar-title { font-size: 16px; font-weight: 600; }
+    .topbar-sub { font-size: 12px; color: #8f959e; }
+    .back-btn {
+      padding: 7px 16px;
+      border: 1px solid #d9dce0;
+      border-radius: 16px;
+      font-size: 13px;
+      color: #4e5969;
+      cursor: pointer;
+      background: #fff;
+      text-decoration: none;
+      transition: all .15s;
+    }
+    .back-btn:hover { border-color: #1e6fff; color: #1e6fff; }
+
+    .main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 5vh;
+      padding-bottom: 60px;
+    }
+
+    /* 创作表单 */
+    .form-card {
+      width: 100%;
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(30,111,255,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .form-section { margin-bottom: 20px; }
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #1f2329;
+    }
+    .idea-wrap { position: relative; }
+    .idea-input {
+      width: 100%;
+      height: 110px;
+      border: 1px solid #e3e6ea;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+      background: #fafbfc;
+      transition: border-color .15s, background .15s;
+    }
+    .idea-input:focus { border-color: #1e6fff; background: #fff; }
+    .blindbox-tip {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7b61ff;
+    }
+
+    .style-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .style-chip {
+      padding: 8px 18px;
+      border: 1px solid #e3e6ea;
+      border-radius: 18px;
+      font-size: 13px;
+      color: #4e5969;
+      cursor: pointer;
+      transition: all .15s;
+      background: #fff;
+    }
+    .style-chip:hover { border-color: #1e6fff; color: #1e6fff; }
+    .style-chip.active {
+      background: #e8f3ff;
+      border-color: #1e6fff;
+      color: #1e6fff;
+      font-weight: 500;
+    }
+
+    .duration-row { display: flex; gap: 10px; }
+    .duration-opt {
+      flex: 1;
+      padding: 9px 0;
+      text-align: center;
+      border: 1px solid #e3e6ea;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #4e5969;
+      cursor: pointer;
+      background: #fff;
+      transition: all .15s;
+      position: relative;
+    }
+    .duration-opt.active {
+      background: #e8f3ff;
+      border-color: #1e6fff;
+      color: #1e6fff;
+      font-weight: 500;
+    }
+    .duration-opt.disabled {
+      cursor: not-allowed;
+      color: #b0b6bd;
+      background: #fafbfc;
+    }
+    .duration-vip {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #faad14, #ffd666);
+      color: #5a3b00;
+      font-size: 10px;
+      font-weight: 600;
+      vertical-align: 1px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #1e6fff 0%, #4facfe 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+      margin-top: auto;
+    }
+    .primary-btn:hover { opacity: 0.92; }
+
+
+
+    /* 成片预览（生成前收起，生成时展开） */
+    .preview-card {
+      width: 100%;
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(30,111,255,0.06);
+      display: none;
+      flex-direction: column;
+    }
+    .preview-card.show { display: flex; }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .preview-title { font-size: 13px; font-weight: 600; }
+    .download-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 14px;
+      border: 1px solid #d9dce0;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 12px;
+      color: #4e5969;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .download-btn.show { display: flex; }
+    .download-btn:hover { border-color: #1e6fff; color: #1e6fff; }
+    .download-btn svg { width: 14px; height: 14px; fill: currentColor; }
+    .vip-tag {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #faad14, #ffd666);
+      color: #5a3b00;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+    .preview-stage {
+      border-radius: 12px;
+      background: #0f1115;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+    }
+    .preview-stage video { width: 100%; height: 100%; object-fit: contain; }
+    .preview-empty { text-align: center; color: #8f959e; font-size: 13px; line-height: 1.8; }
+    .preview-empty img { width: 90px; opacity: 0.9; margin-bottom: 12px; }
+    .preview-loading { text-align: center; color: #c9cdd4; font-size: 13px; display: none; }
+    .preview-loading.show { display: block; }
+    .preview-loading img {
+      width: 70px;
+      animation: bob 1.2s ease-in-out infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .loading-bar {
+      width: 220px;
+      height: 4px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      margin: 12px auto 0;
+      overflow: hidden;
+    }
+    .loading-bar-inner {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #1e6fff, #4facfe);
+      border-radius: 2px;
+      transition: width .2s;
+    }
+    .loading-agent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(79,172,254,0.14);
+      border: 1px solid rgba(79,172,254,0.3);
+      color: #9fd4ff;
+      font-size: 11px;
+    }
+    .loading-agent i {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #9fd4ff;
+      animation: agentPulse 1s infinite ease-in-out;
+    }
+    .loading-agent i:nth-child(2) { animation-delay: .15s; }
+    .loading-agent i:nth-child(3) { animation-delay: .3s; }
+    @keyframes agentPulse {
+      0%, 100% { opacity: .3; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <img src="pics/logo.png" alt="小雷鸟">
+      <div>
+        <div class="topbar-title">AI 二创 · 名场面重制</div>
+        <div class="topbar-sub">小雷鸟帮你把名场面改成你的版本</div>
+      </div>
+    </div>
+    <a class="back-btn" href="index.html">‹ 返回云盘</a>
+  </div>
+
+  <div class="main">
+    <!-- 左侧：创作表单 -->
+    <div class="form-card">
+      <div class="form-section">
+        <div class="form-label">二创方向</div>
+        <div class="idea-wrap">
+          <textarea class="idea-input" id="ideaInput"></textarea>
+        </div>
+        <div class="blindbox-tip">✨ 你给定方向，我来为你生成专属于你的《甄嬛传》版本</div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-label">画面风格</div>
+        <div class="style-chips" id="styleChips">
+          <div class="style-chip active" data-style="动漫">动漫</div>
+          <div class="style-chip" data-style="古风">古风</div>
+          <div class="style-chip" data-style="Q版">Q版</div>
+          <div class="style-chip" data-style="电影感">电影感</div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-label">视频时长</div>
+        <div class="duration-row" id="durationRow">
+          <div class="duration-opt active" data-duration="30秒">30 秒</div>
+          <div class="duration-opt disabled" data-duration="1分钟" title="会员专享">1 分钟<span class="duration-vip">会员专享</span></div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="scriptBtn">生成视频</button>
+    </div>
+
+    <!-- 成片预览（生成前收起） -->
+    <div class="preview-card" id="previewCard">
+      <div class="preview-header">
+        <div class="preview-title">成片预览</div>
+        <button class="download-btn" id="downloadBtn">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          下载视频<span class="vip-tag">会员专享</span>
+        </button>
+      </div>
+      <div class="preview-stage" id="previewStage">
+        <div class="preview-loading" id="previewLoading">
+          <img src="pics/logo.png" alt="小雷鸟">
+          <div id="loadingText">小雷鸟正在肝视频…</div>
+          <div class="loading-bar"><div class="loading-bar-inner" id="loadingBar"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="dialogues.js?v=10"></script>
+  <script>
+    const ideaInput = document.getElementById('ideaInput');
+    const styleChips = document.getElementById('styleChips');
+    const durationRow = document.getElementById('durationRow');
+    const scriptBtn = document.getElementById('scriptBtn');
+    const previewCard = document.getElementById('previewCard');
+    const previewStage = document.getElementById('previewStage');
+    const previewLoading = document.getElementById('previewLoading');
+    const loadingText = document.getElementById('loadingText');
+    const loadingBar = document.getElementById('loadingBar');
+
+    const cfg = DEMO_COPY.erchuang.page;
+    ideaInput.value = cfg.defaultIdea;
+    scriptBtn.textContent = cfg.generateBtn || '生成视频';
+
+    let currentStyle = '动漫';
+    let currentDuration = '30秒';
+
+    styleChips.addEventListener('click', (e) => {
+      const chip = e.target.closest('.style-chip');
+      if (!chip) return;
+      styleChips.querySelectorAll('.style-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentStyle = chip.dataset.style;
+    });
+
+    durationRow.addEventListener('click', (e) => {
+      const opt = e.target.closest('.duration-opt');
+      if (!opt || opt.classList.contains('disabled')) return;
+      durationRow.querySelectorAll('.duration-opt').forEach(c => c.classList.remove('active'));
+      opt.classList.add('active');
+      currentDuration = opt.dataset.duration;
+    });
+
+    // 一键生成视频（方向可控，自动生成专属版本）
+    scriptBtn.addEventListener('click', () => {
+      if (!ideaInput.value.trim()) {
+        toast.textContent = '先写一个二创方向，再生成视频吧～';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+        return;
+      }
+
+      previewCard.classList.add('show');
+      setTimeout(() => previewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+      const oldVideo = previewStage.querySelector('video');
+      if (oldVideo) oldVideo.remove();
+      previewLoading.classList.add('show');
+      loadingText.innerHTML = `
+        <div class="loading-agent"><span>正在调用 RemixAgent · AI 二创</span><i></i><i></i><i></i></div>
+        <div>${cfg.loadingPrefix || '正在生成视频'}</div>
+      `;
+      loadingBar.style.width = '0';
+
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress = Math.min(100, progress + Math.random() * 20);
+        loadingBar.style.width = progress + '%';
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(() => showVideo(), 350);
+        }
+      }, 280);
+    });
+
+    function showVideo() {
+      previewLoading.classList.remove('show');
+      const video = document.createElement('video');
+      video.src = 'pics/erchuang.mp4';
+      video.controls = true;
+      video.autoplay = true;
+      video.loop = true;
+      previewStage.appendChild(video);
+      downloadBtn.classList.add('show');
+      toast.textContent = `视频已生成：${currentStyle} · ${currentDuration}`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // 下载视频（会员专属能力，DEMO 抢先看）
+    const downloadBtn = document.getElementById('downloadBtn');
+    const toast = document.getElementById('toast');
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = 'pics/erchuang.mp4';
+      a.download = '甄嬛传二创-名场面重制.mp4';
+      a.click();
+      toast.textContent = '已开始下载～下载是会员专属能力，DEMO 抢先看';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    });
+  </script>
+</body>
+</html>
